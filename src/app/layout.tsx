@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Figtree, Newsreader } from "next/font/google";
-import AiLauncher from "@/components/AiLauncher";
 import ChatWidget from "@/components/ChatWidget";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
@@ -24,7 +23,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Navbar />
         <main id="main" className="flex-1">{children}</main>
         <Footer />
-        <AiLauncher />
         <ChatWidget />
       </body>
     </html>
