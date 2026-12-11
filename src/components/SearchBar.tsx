@@ -1,6 +1,7 @@
 "use client";
 
 import { Search, X } from "lucide-react";
+import { MAX_SEARCH } from "@/lib/listing";
 
 interface Props {
   value: string;
@@ -18,6 +19,7 @@ export default function SearchBar({ value, onChange, autoFocus }: Props) {
         inputMode="search"
         enterKeyHint="search"
         value={value}
+        maxLength={MAX_SEARCH}
         autoFocus={autoFocus}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Search namaz, dua, topi, miswak"

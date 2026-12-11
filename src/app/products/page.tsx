@@ -1,29 +1,15 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import Catalogue from "@/components/Catalogue";
+import ProductListing from "@/components/listing/ProductListing";
+import { apiGet } from "@/lib/api";
+import { parseListingParams } from "@/lib/listing";
+import type { PublicCategory } from "@/lib/types";
 
-export const metadata: Metadata = { title: "All products" };
-
-function Skeleton() {
-  return (
-    <div className="wrap grid grid-cols-2 gap-3 py-8 sm:gap-6 lg:grid-cols-4" aria-busy="true" aria-label="Loading products">
-      {Array.from({ length: 8 }, (_, i) => (
-        <div key={i} className="aspect-[4/5] animate-pulse rounded-[4px] bg-wash" />
-      ))}
-    </div>
-  );
+export async function generateMetadata({ searchParams }: PageProps<"/products">): Promise<Metadata> {
+  const { category } = parseListingParams(await searchParams);
+  const found = category ? (await apiGet<PublicCategory[]>("/store/categories")).find((c) => c.slug === category) : undefined;
+  return { title: found?.name ?? "All products" };
 }
 
-export default function ProductsPage() {
-  return (
-    <>
-      <div className="wrap py-8 sm:py-12">
-        <h1 className="text-4xl sm:text-5xl">All products</h1>
-        <p className="mt-3 max-w-2xl text-lg text-muted">Islamic books, prayer caps, miswak, attar and bakhoor</p>
-      </div>
-      <Suspense fallback={<Skeleton />}>
-        <Catalogue />
-      </Suspense>
-    </>
-  );
+export default async function ProductsPage({ searchParams }: PageProps<"/products">) {
+  return <ProductListing basePath="/products" searchParams={await searchParams} />;
 }
