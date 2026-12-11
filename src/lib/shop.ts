@@ -13,7 +13,6 @@ export const FALLBACK_SHOP: Settings = {
 
 export type NavCategory = Pick<PublicCategory, "slug" | "name" | "shortName">;
 
-export const categoryHref = (slug: string) => `/products?category=${encodeURIComponent(slug)}`;
 export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
 export const whatsappHref = (number: string) => `https://wa.me/${number}`;
 

@@ -73,7 +73,7 @@ describe("SectionRenderer", () => {
     render(<SectionRenderer section={tiles(2)} />);
     expect(screen.getByRole("heading", { name: "Shop by category" })).toBeTruthy();
     expect(screen.getByText("Pick one")).toBeTruthy();
-    expect(link(/Category 1/).getAttribute("href")).toBe("/products?category=category-1");
+    expect(link(/Category 1/).getAttribute("href")).toBe("/category/category-1");
     expect(link(/Category 1/).textContent).toContain("Explore 1 product");
     expect(link(/Category 2/).textContent).toContain("Explore 2 products");
   });

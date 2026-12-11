@@ -4,6 +4,7 @@ import { ArrowLeft, Check } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { audienceOptions, needOptions, purposeOptions, recommend, type Answers, type Recommendation } from "@/lib/recommend";
+import { useLazyGetRecommendationPoolQuery } from "@/store/store-api";
 import RecommendationResults from "./RecommendationResults";
 
 const steps = [
@@ -25,6 +26,9 @@ export default function RecommendationWizard() {
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
   const timer = useRef<number>(undefined);
+  const [getPool] = useLazyGetRecommendationPoolQuery();
+  // Which request may still show its matches: going back disowns the one in flight.
+  const request = useRef(0);
 
   // Move focus to the new question or results after the user navigates.
   useEffect(() => {
@@ -39,11 +43,15 @@ export default function RecommendationWizard() {
     moved.current = true;
     if (step < steps.length - 1) return setStep(step + 1);
     setStatus("loading");
+    const mine = ++request.current;
     try {
-      setResults(await recommend(a as Answers));
+      // Asked for each time, so nothing that has since sold out is recommended.
+      const pool = await getPool().unwrap();
+      if (mine !== request.current) return;
+      setResults(recommend(a as Answers, pool));
       setStatus("idle");
     } catch {
-      setStatus("error");
+      if (mine === request.current) setStatus("error");
     }
   }
 
@@ -128,7 +136,13 @@ export default function RecommendationWizard() {
           type="button"
           className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-[0.9375rem] font-medium text-muted transition-colors hover:text-ink disabled:invisible"
           disabled={step === 0}
-          onClick={() => { moved.current = true; window.clearTimeout(timer.current); setStep(step - 1); }}
+          onClick={() => {
+            moved.current = true;
+            window.clearTimeout(timer.current);
+            request.current++;
+            setStatus("idle");
+            setStep(step - 1);
+          }}
         >
           <ArrowLeft className="size-4" aria-hidden /> Back
         </button>

@@ -48,6 +48,26 @@ body {
   .h-section { @apply text-3xl leading-tight sm:text-[2.5rem]; }
 }
 
+/* The owner's Markdown on content pages: a readable measure, space above each heading. */
+.prose-page {
+  @apply min-w-0 max-w-[68ch] leading-relaxed;
+  > * + * { @apply mt-4; }
+  h2 { @apply mt-10 text-2xl sm:text-3xl; }
+  h3 { @apply mt-8 text-xl; }
+  h4, h5, h6 { @apply mt-6 font-semibold; }
+  > :first-child { @apply mt-0; }
+  ul { @apply list-disc pl-5; }
+  ol { @apply list-decimal pl-5; }
+  li + li, li > ul, li > ol { @apply mt-2; }
+  li::marker { @apply text-brass; }
+  li > p + p { @apply mt-2; }
+  a { @apply text-olive underline underline-offset-4; }
+  blockquote { @apply border-y border-line py-4 text-muted; }
+  hr { @apply my-8 border-line; }
+  pre { @apply overflow-x-auto bg-wash p-4 text-sm; }
+  img { @apply h-auto max-w-full; }
+}
+
 /* Product art: the book or object casts a soft contact shadow on its tile. */
 .object-shadow {
   filter: drop-shadow(0 1px 1px rgb(29 32 28 / 0.18)) drop-shadow(0 12px 16px rgb(29 32 28 / 0.2));

@@ -1,6 +1,7 @@
 import { MessageCircle, Phone } from "lucide-react";
 import Link from "next/link";
-import { categoryHref, telHref, whatsappHref, type NavCategory } from "@/lib/shop";
+import { categoryPath } from "@/lib/listing";
+import { telHref, whatsappHref, type NavCategory } from "@/lib/shop";
 import type { PageLink, Settings } from "@/lib/types";
 
 const item = "inline-flex items-center gap-2 py-2 text-white/80 underline-offset-4 hover:text-white hover:underline";
@@ -29,7 +30,7 @@ export default function Footer({ shop, categories, pages }: { shop: Settings; ca
             <h2 className="mb-3 text-xl">Categories</h2>
             <ul>
               {categories.map((c) => (
-                <li key={c.slug}><Link className={item} href={categoryHref(c.slug)}>{c.name}</Link></li>
+                <li key={c.slug}><Link className={item} href={categoryPath(c.slug)}>{c.name}</Link></li>
               ))}
             </ul>
           </nav>
@@ -45,18 +46,16 @@ export default function Footer({ shop, categories, pages }: { shop: Settings; ca
             )}
             <li><a className={item} href={whatsappHref(shop.whatsappNumber)} target="_blank" rel="noreferrer"><MessageCircle className="size-4" aria-hidden /> Message on WhatsApp</a></li>
           </ul>
-          {shop.address || shop.openingHours ? (
+          {(shop.address || shop.openingHours) && (
             <div className="mt-2 space-y-2 text-sm whitespace-pre-line text-white/70">
               {shop.address && <p>{shop.address}</p>}
               {shop.openingHours && <p>{shop.openingHours}</p>}
             </div>
-          ) : (
-            <p className="mt-2 text-sm text-white/70">Address and opening hours to be added.</p>
           )}
         </div>
       </div>
       <div className="border-t border-white/15">
-        <p className="wrap py-5 text-sm text-white/70">© {new Date().getFullYear()} Azim &amp; Company. Demonstration website.</p>
+        <p className="wrap py-5 text-sm text-white/70">© {new Date().getFullYear()} {shop.shopName}</p>
       </div>
     </footer>
   );

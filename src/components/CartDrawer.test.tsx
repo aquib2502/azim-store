@@ -170,7 +170,8 @@ describe("cart drawer on the server cart", () => {
     fail = true;
     fireEvent.click(open);
     const drawer = within(screen.getByRole("dialog", { name: "Your cart" }));
-    expect(await drawer.findByText(/could not be refreshed/)).toBeTruthy();
+    // Inside a status region, so a screen reader hears it.
+    expect((await drawer.findByText(/could not be refreshed/)).closest('[role="status"]')).toBeTruthy();
     expect(buy(drawer)).toBeTruthy();
     fail = false;
     fireEvent.click(drawer.getByRole("button", { name: "Refresh" }));

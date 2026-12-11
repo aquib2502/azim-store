@@ -4,7 +4,7 @@ import { ArrowLeft, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import type { Ref } from "react";
 import type { Recommendation } from "@/lib/recommend";
-import ProductCard from "./ProductCard";
+import ProductCard from "./product/ProductCard";
 
 interface Props {
   results: Recommendation[];

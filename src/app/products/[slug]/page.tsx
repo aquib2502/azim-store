@@ -7,7 +7,8 @@ import RelatedProducts from "@/components/product/RelatedProducts";
 import { apiGet } from "@/lib/api";
 import { siteUrl } from "@/lib/api-url";
 import { jsonLdText, productDescription, productJsonLd } from "@/lib/product-seo";
-import { categoryHref } from "@/lib/shop";
+import { pageMetadata } from "@/lib/seo";
+import { categoryPath } from "@/lib/listing";
 import type { PublicProduct } from "@/lib/types";
 
 /** Never cached, so price and stock are current. Once per request, for the metadata and the page. */
@@ -17,23 +18,13 @@ const getProduct = cache((slug: string) =>
 
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
   const product = await getProduct((await params).slug);
-  const description = productDescription(product);
-  const url = `${siteUrl()}/products/${product.slug}`;
   const [image] = product.images;
-  return {
+  return pageMetadata({
     title: product.title,
-    description,
-    alternates: { canonical: url },
-    openGraph: {
-      type: "website",
-      title: product.title,
-      description,
-      url,
-      ...(image && {
-        images: [{ url: `${siteUrl()}${image.media.path}`, width: image.media.width, height: image.media.height, alt: image.media.alt || product.title }],
-      }),
-    },
-  };
+    description: productDescription(product),
+    path: `/products/${product.slug}`,
+    image: image && { path: image.media.path, width: image.media.width, height: image.media.height, alt: image.media.alt || product.title },
+  });
 }
 
 const crumb = "inline-block py-2 hover:underline";
@@ -45,7 +36,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   const trail = [
     { href: "/", label: "Home" },
     { href: "/products", label: "All products" },
-    { href: categoryHref(product.category.slug), label: product.category.shortName },
+    { href: categoryPath(product.category.slug), label: product.category.shortName },
   ];
 
   return (

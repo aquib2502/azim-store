@@ -37,15 +37,15 @@ describe("Navbar", () => {
   it("takes the name, tagline and categories from the shop", () => {
     renderNavbar(categories);
     expect(screen.getByRole("link", { name: "Noor & Sons, home" }).textContent).toContain("Books and more");
-    expect(hrefs(screen.getByRole("navigation", { name: "Main" }))).toEqual(["/products", "/products?category=thobes"]);
+    expect(hrefs(screen.getByRole("navigation", { name: "Main" }))).toEqual(["/products", "/category/thobes"]);
   });
 
   it("keeps every category in the phone menu", () => {
     const many = ["a", "b", "c", "d", "e"].map((slug) => ({ slug, name: slug, shortName: slug }));
     renderNavbar(many);
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
-    expect(hrefs(screen.getByRole("navigation", { name: "Mobile" }))).toContain("/products?category=e");
-    expect(hrefs(screen.getByRole("navigation", { name: "Main" }))).not.toContain("/products?category=e");
+    expect(hrefs(screen.getByRole("navigation", { name: "Mobile" }))).toContain("/category/e");
+    expect(hrefs(screen.getByRole("navigation", { name: "Main" }))).not.toContain("/category/e");
   });
 });
 
@@ -53,20 +53,20 @@ describe("Footer", () => {
   it("shows the settings, categories and active pages", () => {
     render(<Footer shop={shop} categories={categories} pages={[{ slug: "shipping", title: "Shipping" }]} />);
     expect(screen.getByText("A blurb from the admin.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Thobes and Kurtas" }).getAttribute("href")).toBe("/products?category=thobes");
+    expect(screen.getByRole("link", { name: "Thobes and Kurtas" }).getAttribute("href")).toBe("/category/thobes");
     expect(screen.getByRole("link", { name: "Shipping" }).getAttribute("href")).toBe("/shipping");
     expect(screen.getByRole("link", { name: "+91 90000 00000" }).getAttribute("href")).toBe("tel:+919000000000");
     expect(screen.getByRole("link", { name: "Message on WhatsApp" }).getAttribute("href")).toBe("https://wa.me/919000000000");
     expect(screen.getByText("12 Market Road")).toBeTruthy();
     expect(screen.getByText("10am to 8pm")).toBeTruthy();
-    expect(screen.queryByText("Address and opening hours to be added.")).toBeNull();
+    expect(screen.getByText(/^©/).textContent).toBe(`© ${new Date().getFullYear()} Noor & Sons`);
   });
 
   it("has no empty headings or phone link when there is nothing to show", () => {
     render(<Footer shop={{ ...FALLBACK_SHOP, phone: "" }} categories={[]} pages={[]} />);
     expect(screen.queryByRole("heading", { name: "Categories" })).toBeNull();
     expect(screen.queryAllByRole("link").map((a) => a.getAttribute("href"))).not.toContain("tel:");
-    expect(screen.getByText("Address and opening hours to be added.")).toBeTruthy();
+    expect(screen.queryByText(/to be added|demonstration/i)).toBeNull();
   });
 });
 

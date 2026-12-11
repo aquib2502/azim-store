@@ -1,10 +1,8 @@
-import { products } from "@/data/products";
-import type { Audience, Need, Product, Purpose } from "./legacy-types";
+import type { Audience, Need, PooledProduct, Purpose } from "./types";
 
 /**
- * Demo recommendation logic: local scoring over product metadata, no AI model.
- * The UI only depends on `recommend()`. To connect a real service later,
- * replace its body with an API call that returns the same shape.
+ * Recommendation by fixed rules over the shop's own product details, with no AI model.
+ * The pool comes from GET /store/recommendation-pool.
  */
 export type NeedAnswer = Need | "all";
 
@@ -15,7 +13,7 @@ export interface Answers {
 }
 
 export interface Recommendation {
-  product: Product;
+  product: PooledProduct;
   reason: string;
 }
 
@@ -65,13 +63,14 @@ const audienceReason: Record<Audience, string> = {
   household: "useful for the whole family",
 };
 
-export async function recommend(a: Answers, limit = 4): Promise<Recommendation[]> {
-  const pool = a.need === "all" ? products : products.filter((p) => p.needs.includes(a.need as Need));
+export function recommend(a: Answers, pool: PooledProduct[], limit = 4): Recommendation[] {
+  const { need } = a;
+  const matching = pool.filter((p) => p.stock.state !== "sold_out" && (need === "all" || p.needs.includes(need)));
   // Never show a child items that are not tagged for children, if any are.
-  const forChild = pool.filter((p) => p.audiences.includes("child"));
-  const eligible = a.audience === "child" && forChild.length ? forChild : pool;
+  const forChild = matching.filter((p) => p.audiences.includes("child"));
+  const eligible = a.audience === "child" && forChild.length ? forChild : matching;
 
-  const score = (p: Product) =>
+  const score = (p: PooledProduct) =>
     (p.purposes.includes(a.purpose) ? 4 : 0) +
     (p.audiences.includes(a.audience) ? 2 : 0) +
     (p.featured ? 1 : 0);
@@ -79,10 +78,10 @@ export async function recommend(a: Answers, limit = 4): Promise<Recommendation[]
   const ranked = [...eligible].sort((x, y) => score(y) - score(x));
 
   // When exploring everything, avoid four of the same category.
-  const picked: Product[] = [];
+  const picked: PooledProduct[] = [];
   for (const p of ranked) {
-    const same = picked.filter((q) => q.category === p.category).length;
-    if (a.need === "all" || a.need === "gifts" || a.need === "prayer") {
+    const same = picked.filter((q) => q.category.slug === p.category.slug).length;
+    if (need === "all" || need === "gifts" || need === "prayer") {
       if (same >= 2) continue;
     }
     picked.push(p);

@@ -11,10 +11,14 @@ import "./globals.css";
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
 const newsreader = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-newsreader" });
 
-export const metadata: Metadata = {
-  title: { default: "Azim & Co. | Islamic Books & Essentials", template: "%s | Azim & Co." },
-  description: "Islamic books, prayer caps, miswak, attar and more for everyday use.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { shopName } = (await getShell()).shop;
+  return {
+    metadataBase: new URL(siteUrl()),
+    title: { default: `${shopName} | Islamic Books & Essentials`, template: `%s | ${shopName}` },
+    description: "Islamic books, prayer caps, miswak, attar and more for everyday use.",
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { shop, categories, pages } = await getShell();

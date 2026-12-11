@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
-import { categoryHref, whatsappHref } from "@/lib/shop";
+import { categoryPath } from "@/lib/listing";
+import { whatsappHref } from "@/lib/shop";
 import { stockMessage } from "@/lib/stock";
 import type { PublicProduct, PublicVariant } from "@/lib/types";
 import {
@@ -162,7 +163,7 @@ export default function ProductDetails({ product }: { product: PublicProduct }) 
       </div>
 
       <div className="lg:py-6">
-        <Link href={categoryHref(product.category.slug)} className="text-link">{product.category.shortName}</Link>
+        <Link href={categoryPath(product.category.slug)} className="text-link">{product.category.shortName}</Link>
         <h1 className="mt-1 text-3xl leading-tight sm:text-[2.5rem]">{product.title}</h1>
         <div className="mt-4">
           <Price {...priceSummary(variant ? [variant] : matches.length ? matches : variants)} large />

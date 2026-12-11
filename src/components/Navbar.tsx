@@ -4,14 +4,15 @@ import { ArrowUpRight, Menu, Search, ShoppingBag, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { categoryHref, mastheadCategories, type NavCategory } from "@/lib/shop";
+import { categoryPath } from "@/lib/listing";
+import { mastheadCategories, type NavCategory } from "@/lib/shop";
 import type { Settings } from "@/lib/types";
 import { useGetCartQuery } from "@/store/store-api";
 import CartDrawer from "./CartDrawer";
 import SearchBar from "./SearchBar";
 
 const allProducts = { href: "/products", label: "All products" };
-const categoryLink = (c: NavCategory) => ({ href: categoryHref(c.slug), label: c.shortName });
+const categoryLink = (c: NavCategory) => ({ href: categoryPath(c.slug), label: c.shortName });
 const finder = { href: "/recommend", label: "AI recommendation" };
 
 const iconButton = "relative grid size-11 place-items-center rounded-[4px] text-ivory transition-colors hover:bg-white/10";

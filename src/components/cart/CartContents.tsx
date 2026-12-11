@@ -140,15 +140,16 @@ export default function CartContents({ page = false, onNavigate }: { page?: bool
       </ul>
 
       <div className={page ? "lg:sticky lg:top-24 lg:bg-wash lg:p-6" : "border-t border-line px-5 py-4"}>
-        <p role="status" className="text-sm font-medium">
-          {failed && <span className="mb-3 block">The cart was not updated. Try again.</span>}
-        </p>
-        {isError && !isFetching && (
-          <p className="mb-3 text-sm font-medium">
-            Price and stock could not be refreshed, so these may be out of date.{" "}
-            <button type="button" className="min-h-11 text-olive underline underline-offset-4" onClick={() => refetch()}>Refresh</button>
-          </p>
-        )}
+        {/* Always present, so what appears inside it is announced. */}
+        <div role="status" className="text-sm font-medium">
+          {failed && <p className="mb-3">The cart was not updated. Try again.</p>}
+          {isError && !isFetching && (
+            <p className="mb-3">
+              Price and stock could not be refreshed, so these may be out of date.{" "}
+              <button type="button" className="min-h-11 text-olive underline underline-offset-4" onClick={() => refetch()}>Refresh</button>
+            </p>
+          )}
+        </div>
         {buyHref ? (
           <>
             <p className="flex justify-between gap-4 font-semibold">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changeListing, listingApiPath, listingHref, PAGE_SIZE, parseListingParams } from "./listing";
+import { changeListing, listingApiPath, listingHref, PAGE_SIZE, parseListingParams, canonicalPath } from "./listing";
 
 const parse = (qs: string, categories = ["books", "caps"]) => parseListingParams(new URLSearchParams(qs), { categories });
 const roundTrip = (href: string) => parse(href.split("?")[1] ?? "");
@@ -81,5 +81,19 @@ describe("listing URLs", () => {
     expect(PAGE_SIZE).toBe(24);
     expect(listingApiPath({})).toBe("/store/products?pageSize=24");
     expect(listingApiPath({ q: "namaz", minPrice: 10000, page: 2 })).toBe("/store/products?q=namaz&minPrice=10000&page=2&pageSize=24");
+  });
+});
+
+describe("canonicalPath", () => {
+  it.each([
+    ["", "/products"],
+    ["category=books", "/category/books"],
+    ["category=books&page=2", "/category/books?page=2"],
+    ["page=3", "/products?page=3"],
+    ["category=books&sort=az&page=2", "/category/books"],
+    ["q=namaz", "/products"],
+    ["category=books&size=M&colour=c1&minPrice=1&maxPrice=2&availability=in_stock", "/category/books"],
+  ])("of %j is %s", (search, path) => {
+    expect(canonicalPath(parseListingParams(new URLSearchParams(search)))).toBe(path);
   });
 });

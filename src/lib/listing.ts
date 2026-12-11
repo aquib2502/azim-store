@@ -112,3 +112,13 @@ export function listingApiPath(query: ProductQuery): string {
 }
 
 export const categoryPath = (slug: string) => `/category/${encodeURIComponent(slug)}`;
+
+/**
+ * The address search engines keep for a listing. A category lives at /category/<slug>. Pages of the
+ * plain list are their own; a searched, filtered or re-sorted view counts as the list itself.
+ */
+export function canonicalPath({ category, page, ...narrowing }: ProductQuery): string {
+  const base = category ? categoryPath(category) : "/products";
+  delete narrowing.pageSize;
+  return page && Object.keys(narrowing).length === 0 ? `${base}?page=${page}` : base;
+}

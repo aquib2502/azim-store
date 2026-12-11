@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import RecommendationWizard from "@/components/RecommendationWizard";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "AI product recommendation" };
+export const generateMetadata = (): Promise<Metadata> =>
+  pageMetadata({ title: "AI product recommendation", description: "Three short questions to help you find the right product.", path: "/recommend" });
 
 // A pointed-arch lattice in brass, drifting slowly. It fades out toward the edges so the form stays calm.
 const LATTICE = `url("data:image/svg+xml,${encodeURIComponent(

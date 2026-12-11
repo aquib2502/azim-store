@@ -110,4 +110,5 @@ function showCart(dispatch: CartDispatch, sync: CartSync) {
   if (!patched.patches.length) void dispatch(storeApi.util.upsertQueryData("getCart", undefined, cart));
 }
 
-export const { useGetCartQuery, useSetCartLineMutation, useGetProductsQuery, useGetRecommendationPoolQuery } = storeApi;
+export const { useGetCartQuery, useSetCartLineMutation, useGetProductsQuery, useLazyGetRecommendationPoolQuery } =
+  storeApi;

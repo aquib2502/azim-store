@@ -1,13 +1,13 @@
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { categoryHref } from "@/lib/shop";
+import { categoryPath } from "@/lib/listing";
 import type { PublicCategory } from "@/lib/types";
 
 export default function CategoryCard({ category, className = "", imageClass }: { category: PublicCategory; className?: string; imageClass: string }) {
   const { name, shortName, slug, description, image, imageDisplay, productCount: count } = category;
   return (
-    <Link href={categoryHref(slug)} className={`group flex flex-col ${className}`}>
+    <Link href={categoryPath(slug)} className={`group flex flex-col ${className}`}>
       <div className={`relative overflow-hidden rounded-[4px] bg-wash ${imageClass}`}>
         {image && (
           <Image
