@@ -2,13 +2,13 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { needOptions } from "@/lib/recommend";
 
-export default function RecommendTeaser() {
+export default function RecommendTeaser({ heading, text }: { heading: string; text: string }) {
   return (
     <section className="wrap py-16 sm:py-24">
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
         <div>
-          <h2 className="h-section">AI product recommendation</h2>
-          <p className="mt-4 max-w-md text-lg text-muted">Not sure where to start? Answer three short questions, starting with what you are looking for.</p>
+          <h2 className="h-section">{heading}</h2>
+          {text && <p className="mt-4 max-w-md text-lg text-muted">{text}</p>}
         </div>
         <ul className="border-t border-line">
           {needOptions.map((o) => (

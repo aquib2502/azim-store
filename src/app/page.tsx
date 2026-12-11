@@ -1,19 +1,8 @@
-import CategorySection from "@/components/CategorySection";
-import CollectionsSection from "@/components/CollectionsSection";
-import FeaturedProducts from "@/components/FeaturedProducts";
-import HeroSection from "@/components/HeroSection";
-import RecommendTeaser from "@/components/RecommendTeaser";
-import WhyShop from "@/components/WhyShop";
+import HomeSections from "@/components/sections/HomeSections";
+import { apiGet } from "@/lib/api";
+import type { PublicSection } from "@/lib/types";
 
-export default function Home() {
-  return (
-    <>
-      <HeroSection />
-      <CategorySection />
-      <FeaturedProducts />
-      <CollectionsSection />
-      <RecommendTeaser />
-      <WhyShop />
-    </>
-  );
+export default async function Home() {
+  const sections = await apiGet<PublicSection[]>("/store/home");
+  return <HomeSections sections={sections} />;
 }
