@@ -7,10 +7,10 @@ const item = "inline-flex items-center gap-2 py-2 text-white/80 underline-offset
 
 export default function Footer({ shop, categories, pages }: { shop: Settings; categories: NavCategory[]; pages: PageLink[] }) {
   return (
-    <footer className="bg-olive-deep text-white">
+    <footer className="bg-olive-deep wrap-anywhere text-white">
       <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1.3fr]">
         <div>
-          <p className="font-display text-3xl break-words">{shop.shopName}</p>
+          <p className="font-display text-3xl">{shop.shopName}</p>
           {shop.footerBlurb && <p className="mt-3 max-w-xs text-white/80">{shop.footerBlurb}</p>}
         </div>
         <nav aria-label="Footer">

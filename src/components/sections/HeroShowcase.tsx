@@ -58,7 +58,7 @@ export default function HeroShowcase({ slides, rotateMs, children }: { slides: S
       onPointerLeave={() => setPaused(false)}
       onFocus={(e) => e.target.matches(":focus-visible") && setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="relative isolate overflow-hidden bg-ivory text-ink lg:h-[calc(100dvh-73px)] lg:max-h-[56rem] lg:min-h-[41rem]">
+      className="relative isolate overflow-hidden bg-ivory wrap-anywhere text-ink lg:flex lg:min-h-(--hero-height) lg:flex-col lg:[--hero-height:clamp(41rem,calc(100dvh-73px),56rem)]">
       {/* A faint pointed-arch (ogee) lattice that echoes the arch, fading out toward the text side */}
       <div
         aria-hidden
@@ -73,12 +73,12 @@ export default function HeroShowcase({ slides, rotateMs, children }: { slides: S
         </defs>
       </svg>
 
-      <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-8 py-6 sm:py-10 lg:h-full lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[minmax(0,1fr)] lg:items-center lg:gap-16 lg:py-14">
-        {/* Headline, copy and actions */}
+      <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-8 py-6 sm:py-10 lg:flex-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-16 lg:py-14">
+        {/* Headline, copy and actions. A long headline makes the hero taller; the arch keeps its height. */}
         {/* On phones the product leads: arch, then the headline, then the product strip. */}
         <div className="plate order-2 lg:order-none" style={{ ["--i" as string]: 0 }}>{children}</div>
 
-        <div className={`contents lg:grid lg:h-full lg:min-h-0 lg:grid-rows-[minmax(0,1fr)] lg:gap-10 ${many ? "lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,26rem)] lg:justify-center"}`}>
+        <div className={`contents lg:grid lg:h-[calc(var(--hero-height)-7rem)] lg:min-h-0 lg:grid-rows-[minmax(0,1fr)] lg:gap-10 ${many ? "lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,26rem)] lg:justify-center"}`}>
           {/* The arch and its caption */}
           <div className="order-1 flex min-h-0 flex-col lg:order-none lg:h-full">
             <div className="relative mx-auto h-[24rem] w-[88%] sm:h-[34rem] sm:w-[70%] lg:mx-0 lg:h-auto lg:w-full lg:flex-1">
@@ -115,7 +115,7 @@ export default function HeroShowcase({ slides, rotateMs, children }: { slides: S
             </div>
             <Link href={`/products/${current.slug}`} className="group mt-6 flex items-end justify-between gap-4 lg:mt-7">
               <span className="min-w-0">
-                <span className="line-clamp-2 font-display text-xl leading-tight break-words text-ink">{current.title}</span>
+                <span className="line-clamp-2 font-display text-xl leading-tight text-ink">{current.title}</span>
                 <span className="mt-1 block text-sm text-muted">{current.category.shortName}</span>
               </span>
               <ArrowUpRight aria-hidden className="mb-1 size-5 shrink-0 text-brass transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={1.5} />
@@ -148,7 +148,7 @@ export default function HeroShowcase({ slides, rotateMs, children }: { slides: S
                       {s.image && <Image src={s.image.media.path} alt="" fill sizes="96px" className={`object-cover transition-opacity duration-300 ${active ? "opacity-100" : "opacity-60 group-hover:opacity-90"}`} />}
                     </span>
                     <span className="min-w-0">
-                      <span className={`line-clamp-4 text-sm leading-snug break-words transition-colors lg:font-display lg:text-[1.0625rem] ${active ? "text-ink" : "text-muted group-hover:text-ink"}`}>
+                      <span className={`line-clamp-4 text-sm leading-snug transition-colors lg:font-display lg:text-[1.0625rem] ${active ? "text-ink" : "text-muted group-hover:text-ink"}`}>
                         {s.title}
                       </span>
                       <span className="mt-0.5 hidden text-xs text-muted lg:block">{s.category.shortName}</span>

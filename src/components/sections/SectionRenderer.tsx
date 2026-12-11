@@ -11,7 +11,7 @@ import RecommendTeaser from "./RecommendTeaser";
 /** Banners and promo rows share this background; neighbours share one band. */
 export function WashBand({ children }: { children: ReactNode }) {
   return (
-    <section className="bg-wash py-16 sm:py-24">
+    <section className="bg-wash py-16 wrap-anywhere sm:py-24">
       <div className="wrap">{children}</div>
     </section>
   );

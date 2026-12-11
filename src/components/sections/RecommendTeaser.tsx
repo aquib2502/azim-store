@@ -4,7 +4,7 @@ import { needOptions } from "@/lib/recommend";
 
 export default function RecommendTeaser({ heading, text }: { heading: string; text: string }) {
   return (
-    <section className="wrap py-16 sm:py-24">
+    <section className="wrap py-16 wrap-anywhere sm:py-24">
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
         <div>
           <h2 className="h-section">{heading}</h2>

@@ -21,14 +21,14 @@ function columns(count: number) {
 
 export default function FeaturePoints({ content: { heading, points } }: { content: Content }) {
   return (
-    <section className="border-t border-line py-16 sm:py-24">
+    <section className="border-t border-line py-16 wrap-anywhere sm:py-24">
       <div className="wrap">
         <h2 className="h-section">{heading}</h2>
         <ul className={`mt-10 grid gap-8 ${columns(points.length)}`}>
           {points.map(({ icon, title, text }, i) => {
             const Icon = ICONS[icon] ?? LayoutGrid;
             return (
-              <li key={i} className="min-w-0 break-words">
+              <li key={i} className="min-w-0">
                 <Icon aria-hidden className="size-6 text-olive" strokeWidth={1.5} />
                 <h3 className="mt-4 text-xl">{title}</h3>
                 {text && <p className="mt-2 text-muted">{text}</p>}

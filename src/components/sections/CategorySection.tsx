@@ -19,7 +19,7 @@ export default function CategorySection({ content, anchor }: { content: Content;
   const { heading, text, categories } = content;
   const mosaic = categories.length === 4;
   return (
-    <section id={anchor} className="wrap scroll-mt-20 py-16 sm:py-24">
+    <section id={anchor} className="wrap scroll-mt-20 py-16 wrap-anywhere sm:py-24">
       <h2 className="h-section">{heading}</h2>
       {text && <p className="mt-3 max-w-xl text-muted">{text}</p>}
       <div className={`mt-10 grid gap-x-6 gap-y-10 ${mosaic ? "sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr]" : columns(categories.length)}`}>

@@ -19,7 +19,7 @@ export default function CategoryCard({ category, className = "", imageClass }: {
           />
         )}
       </div>
-      <h3 className="mt-4 text-2xl break-words">{name}</h3>
+      <h3 className="mt-4 text-2xl">{name}</h3>
       {description && <p className="mt-1 text-muted">{description}</p>}
       <span className="mt-1 inline-flex min-h-11 items-center gap-2 font-medium text-olive">
         {count === 0 ? `Explore ${shortName}` : `Explore ${count} ${count === 1 ? "product" : "products"}`}

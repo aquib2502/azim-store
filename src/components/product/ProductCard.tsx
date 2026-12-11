@@ -42,12 +42,12 @@ function Price({ pricePaise, salePricePaise, hasPriceRange }: Card) {
 export default function ProductCard({ product, note }: { product: Card; note?: string }) {
   const stock = stockMessage(product.stock);
   return (
-    <article className="group relative flex h-full flex-col">
+    <article className="group relative flex h-full flex-col wrap-anywhere">
       <div className="relative aspect-[4/5] overflow-hidden rounded-[4px] bg-wash">
         <Picture image={product.image} title={product.title} />
       </div>
       <p className="mt-3 text-sm text-muted">{product.category.shortName}</p>
-      <h3 className="mt-1 text-lg leading-snug break-words sm:text-xl">
+      <h3 className="mt-1 text-lg leading-snug sm:text-xl">
         {/* The stretched link makes the whole card clickable. */}
         <Link href={`/products/${product.slug}`} className="underline-offset-4 group-hover:underline after:absolute after:inset-0">{product.title}</Link>
       </h3>

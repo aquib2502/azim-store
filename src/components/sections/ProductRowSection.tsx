@@ -7,7 +7,7 @@ type Content = Extract<PublicSection, { type: "product_row" }>["content"];
 
 export default function ProductRowSection({ content: { heading, products } }: { content: Content }) {
   return (
-    <section className="border-t border-line py-16 sm:py-24">
+    <section className="border-t border-line py-16 wrap-anywhere sm:py-24">
       <div className="wrap">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="h-section">{heading}</h2>

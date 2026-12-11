@@ -12,7 +12,7 @@ export default function CollectionBanner({ content }: { content: Content }) {
       <h2 className="h-section">{sectionHeading}</h2>
       <div className={`mt-10 grid gap-8 rounded-[4px] bg-olive p-6 text-white sm:p-10 ${media.length ? "lg:grid-cols-[1fr_2fr] lg:items-center" : ""}`}>
         <div className={media.length ? "" : "max-w-xl"}>
-          <h3 className="text-3xl break-words">{heading}</h3>
+          <h3 className="text-3xl">{heading}</h3>
           {text && <p className="mt-3 text-white/85">{text}</p>}
           <CmsLink href={button.href} className="btn mt-6 max-w-full border-white bg-white py-2 text-center whitespace-normal! text-olive-deep hover:bg-sand">
             {button.label}
