@@ -68,6 +68,15 @@ describe("addToCart", () => {
     await expect(add(1)).resolves.toMatchObject({ available: false });
   });
 
+  it("adds twice when asked twice at once", async () => {
+    holds = [line(1)];
+    const { dispatch } = makeStore();
+    const request = { variantId: "a", quantity: 2, max: 99 };
+    const results = await Promise.all([addToCart(dispatch, request), addToCart(dispatch, request)]);
+    expect(writes).toEqual([3, 5]);
+    expect(results.map((r) => r.total)).toEqual([3, 5]);
+  });
+
   it("passes a failed write on", async () => {
     reply = () => 404;
     await expect(add(1)).rejects.toMatchObject({ status: 404 });

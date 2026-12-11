@@ -28,7 +28,7 @@ const hrefs = (root: HTMLElement) => within(root).getAllByRole("link").map((a) =
 
 const renderNavbar = (links: typeof categories) =>
   render(
-    <Providers shop={shop}>
+    <Providers shop={shop} siteUrl="https://shop.example">
       <Navbar shop={shop} categories={links} />
     </Providers>,
   );
@@ -83,7 +83,7 @@ describe("error and loading states", () => {
   it("offers a retry and the shop's WhatsApp", () => {
     const retry = vi.fn();
     render(
-      <Providers shop={shop}>
+      <Providers shop={shop} siteUrl="https://shop.example">
         <ErrorPage error={new Error("x")} retry={retry} />
       </Providers>,
     );

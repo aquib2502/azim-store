@@ -106,6 +106,22 @@ describe("setCartLine", () => {
     await vi.waitFor(() => expect(shown(store)).toEqual(["a:1", "b:3"]));
   });
 
+  it("shows a line removed and added again at once, even after the removal is confirmed", async () => {
+    const store = await storeWithCart(cart(line("a", 1), line("b", 1)));
+    const removal = write(store, "a", 0);
+    const again = write(store, "a", 2);
+    expect(shown(store)).toEqual(["a:2", "b:1"]);
+
+    (await nth(1)).reply(cart(line("b", 1)));
+    await removal;
+    // A line added again goes to the end, as the server will have it.
+    expect(shown(store)).toEqual(["b:1", "a:2"]);
+
+    (await nth(2)).reply(cart(line("b", 1), line("a", 2)));
+    await again;
+    expect(shown(store)).toEqual(["b:1", "a:2"]);
+  });
+
   it("adds a new item once the server has described it, even before the cart was read", async () => {
     const store = makeStore();
     const done = write(store, "n", 1);

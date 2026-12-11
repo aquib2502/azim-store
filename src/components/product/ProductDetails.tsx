@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -19,9 +19,10 @@ import {
   sizeValues,
   type Choice,
 } from "@/lib/variants";
+import { buildEnquiryMessage, buildWhatsAppMessage, buildWhatsAppUrl, productUrl } from "@/lib/whatsapp";
 import { addToCart } from "@/store/add-to-cart";
 import type { AppStore } from "@/store/index";
-import { useShop } from "@/store/Providers";
+import { useShop, useSiteUrl } from "@/store/Providers";
 import QuantitySelector from "../QuantitySelector";
 import Gallery from "./Gallery";
 import OptionPicker, { type Option } from "./OptionPicker";
@@ -33,15 +34,21 @@ const PLAIN = "Standard";
 
 const soldOutAll = (variants: PublicVariant[]) => variants.length > 0 && variants.every((v) => v.stock.state === "sold_out");
 
-/** A single value is no choice, and a pick that a refresh has removed is no longer one. */
-const settle = (values: (string | null)[], pick: Choice): Choice =>
-  values.length === 1 ? values[0] : values.find((value) => value === pick);
+/**
+ * A single value is no choice. But a pick that a refresh has taken away leaves the option unchosen,
+ * even if one value remains: the shopper must never end up with something they did not pick.
+ */
+const settle = (values: (string | null)[], pick: Choice): Choice => {
+  if (pick === undefined) return values.length === 1 ? values[0] : undefined;
+  return values.find((value) => value === pick);
+};
 
 type Outcome = { ok: boolean; text: string };
 
 export default function ProductDetails({ product }: { product: PublicProduct }) {
   const { variants } = product;
   const shop = useShop();
+  const siteUrl = useSiteUrl();
   const router = useRouter();
   const dispatch = useDispatch<AppStore["dispatch"]>();
   const [sizePick, setSizePick] = useState<Choice>(undefined);
@@ -53,6 +60,9 @@ export default function ProductDetails({ product }: { product: PublicProduct }) 
   const sizes = sizeValues(variants);
   const colours = colourValues(variants);
   const colourIds = colours.map((c) => c?.id ?? null);
+  // A value settled for the shopper is remembered like their own, so that settle() can tell it has gone.
+  if (sizePick === undefined && sizes.length === 1) setSizePick(sizes[0]);
+  if (colourPick === undefined && colourIds.length === 1) setColourPick(colourIds[0]);
   const size = settle(sizes, sizePick);
   const colourId = settle(colourIds, colourPick);
 
@@ -68,8 +78,9 @@ export default function ProductDetails({ product }: { product: PublicProduct }) 
   const max = variant ? maxQuantity(variant.stock) : maxQuantity({ state: "in_stock", remaining: null });
   const quantity = clampQuantity(wanted, max);
 
-  const hasSizes = sizes.some((s) => s !== null);
-  const hasColours = colourIds.some((c) => c !== null);
+  // Also shown when a refresh has left a choice to make again, even if only "Standard" is left.
+  const hasSizes = sizes.some((s) => s !== null) || (size === undefined && sizes.length > 0);
+  const hasColours = colourIds.some((c) => c !== null) || (colourId === undefined && colourIds.length > 0);
   const sizeOptions: Option[] = sizes.map((value) => {
     const these = matching(variants, value, colourId);
     return { value, label: value ?? PLAIN, made: these.length > 0, soldOut: soldOutAll(these) };
@@ -85,6 +96,20 @@ export default function ProductDetails({ product }: { product: PublicProduct }) 
   const colourName = colours.find((c) => c?.id === colourId)?.name;
   const gallery = galleryImages(product.images, colourId);
   const guide = product.sizeGuide;
+
+  // Real links, built before the click, so a phone opens WhatsApp without blocking a pop-up.
+  const item = {
+    title: product.title,
+    size: size ?? null,
+    colour: colourName ?? null,
+    url: productUrl(siteUrl, product.slug),
+  };
+  const buyHref =
+    variant &&
+    buildWhatsAppUrl(
+      shop.whatsappNumber,
+      buildWhatsAppMessage([{ ...item, unitPricePaise: variant.salePricePaise ?? variant.pricePaise, quantity }]),
+    );
 
   /** Applies a choice, bringing the quantity within what the newly settled variant allows. */
   function choose(nextSize: Choice, nextColour: Choice) {
@@ -108,11 +133,12 @@ export default function ProductDetails({ product }: { product: PublicProduct }) 
         router.refresh();
       } else if (added === 0) {
         setOutcome({ ok: false, text: `Your cart already has ${total}, the most you can add.` });
+        router.refresh();
       } else if (added < quantity) {
         setOutcome({ ok: true, text: `Added ${added}. Your cart now has ${total}, the most you can add.` });
         router.refresh();
       } else {
-        setOutcome({ ok: true, text: `Added ${added} to your cart. This demo does not place orders.` });
+        setOutcome({ ok: true, text: `Added ${added} to your cart.` });
       }
     } catch (error) {
       const { status, data } = error as { status?: unknown; data?: { error?: { code?: string; message?: string } } };
@@ -169,13 +195,34 @@ export default function ProductDetails({ product }: { product: PublicProduct }) 
         )}
 
         <div className="mt-6 flex flex-wrap gap-3">
-          {!soldOut && <QuantitySelector value={quantity} max={max} onChange={setWanted} label={product.title} />}
-          {/* Not disabled while adding: that would drop a keyboard user's focus. */}
-          <button type="button" className="btn btn-primary min-w-48 flex-1 aria-disabled:opacity-60 sm:flex-none" disabled={soldOut || !variant} aria-disabled={adding || undefined} onClick={add}>
-            {soldOut ? "Sold out" : adding ? "Adding" : "Add to cart"}
-          </button>
+          {soldOut ? (
+            <a href={buildWhatsAppUrl(shop.whatsappNumber, buildEnquiryMessage(item))} target="_blank" rel="noopener noreferrer" className="btn btn-primary min-w-48 flex-1 sm:flex-none">
+              <MessageCircle aria-hidden className="size-4" strokeWidth={1.5} /> Ask on WhatsApp
+            </a>
+          ) : (
+            <>
+              <QuantitySelector value={quantity} max={max} onChange={setWanted} label={product.title} />
+              {/* Not disabled while adding: that would drop a keyboard user's focus. */}
+              <button type="button" className="btn btn-secondary flex-1 aria-disabled:opacity-60 sm:flex-none" disabled={!variant} aria-disabled={adding || undefined} onClick={add}>
+                {adding ? "Adding" : "Add to cart"}
+              </button>
+              {buyHref ? (
+                <a href={buyHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary min-w-48 flex-1 sm:flex-none">
+                  <MessageCircle aria-hidden className="size-4" strokeWidth={1.5} /> Buy on WhatsApp
+                </a>
+              ) : (
+                <button type="button" disabled className="btn btn-primary min-w-48 flex-1 sm:flex-none">
+                  <MessageCircle aria-hidden className="size-4" strokeWidth={1.5} /> Buy on WhatsApp
+                </button>
+              )}
+            </>
+          )}
         </div>
-        {!soldOut && missing && <p className="mt-2 text-sm text-muted">Choose a {missing} to add this to your cart.</p>}
+        {!soldOut && !variant && (
+          <p className="mt-2 text-sm text-muted">
+            {missing ? `Choose a ${missing} to add to your cart or buy.` : "That combination is not made. Clear a choice to continue."}
+          </p>
+        )}
         <p role="status" className={`mt-3 min-h-6 text-sm font-medium ${outcome?.ok ? "text-olive" : "text-ink"}`}>
           {outcome && (
             <span className="inline-flex items-start gap-2">

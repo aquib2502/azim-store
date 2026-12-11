@@ -3,6 +3,7 @@ import { Figtree, Newsreader } from "next/font/google";
 import ChatWidget from "@/components/ChatWidget";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import { siteUrl } from "@/lib/api-url";
 import { getShell } from "@/lib/shell";
 import { Providers } from "@/store/Providers";
 import "./globals.css";
@@ -23,7 +24,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:px-4 focus:py-3 focus:text-white">
           Skip to content
         </a>
-        <Providers shop={shop}>
+        <Providers shop={shop} siteUrl={siteUrl()}>
           <Navbar shop={shop} categories={categories} />
           <main id="main" className="flex-1">{children}</main>
           <Footer shop={shop} categories={categories} pages={pages} />

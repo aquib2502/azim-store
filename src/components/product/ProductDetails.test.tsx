@@ -29,6 +29,7 @@ const thobe = publicProduct({
 const writes: { path: string; quantity: number }[] = [];
 beforeEach(() => {
   writes.length = 0;
+  router.refresh.mockClear();
   vi.stubGlobal("fetch", async (request: Request) => {
     if (request.method === "GET") return Response.json({ lines: [] });
     const { quantity } = (await request.json()) as { quantity: number };
@@ -45,10 +46,13 @@ afterEach(cleanup);
 
 const show = (product: PublicProduct = thobe) =>
   render(
-    <Providers shop={FALLBACK_SHOP}>
+    <Providers shop={FALLBACK_SHOP} siteUrl="https://shop.example">
       <ProductDetails product={product} />
     </Providers>,
   );
+
+const buyLink = () => screen.queryByRole<HTMLAnchorElement>("link", { name: "Buy on WhatsApp" });
+const messageOf = (link: HTMLElement) => decodeURIComponent(link.getAttribute("href")!.split("?text=")[1]);
 
 const sizes = () => within(screen.getByRole("group", { name: /^Size/ }));
 const colours = () => within(screen.getByRole("group", { name: /^Colour/ }));
@@ -73,9 +77,9 @@ describe("ProductDetails", () => {
   it("waits for a size and colour before it can add", () => {
     show();
     expect(addButton().disabled).toBe(true);
-    expect(screen.getByText("Choose a size and colour to add this to your cart.")).toBeTruthy();
+    expect(screen.getByText("Choose a size and colour to add to your cart or buy.")).toBeTruthy();
     pick(sizes(), "M");
-    expect(screen.getByText("Choose a colour to add this to your cart.")).toBeTruthy();
+    expect(screen.getByText("Choose a colour to add to your cart or buy.")).toBeTruthy();
     pick(colours(), "White");
     expect(addButton().disabled).toBe(false);
   });
@@ -107,8 +111,8 @@ describe("ProductDetails", () => {
     pick(colours(), "Black");
     expect(button(sizes(), "L").textContent).toContain("sold out");
     pick(sizes(), "L");
-    expect(addButton().textContent).toBe("Sold out");
-    expect(addButton().disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: /Add to cart/ })).toBeNull();
+    expect(buyLink()).toBeNull();
     expect(screen.queryByRole("group", { name: /^Quantity/ })).toBeNull();
     expect(screen.queryByText(/^Only/)).toBeNull();
   });
@@ -187,5 +191,91 @@ describe("ProductDetails", () => {
     show(publicProduct({ description: "<b>Soft</b> cotton" }));
     expect(screen.getByText("<b>Soft</b> cotton")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Message Azim & Co. on WhatsApp" }).getAttribute("href")).toBe("https://wa.me/917021087387");
+  });
+
+  it("will not buy until size and colour are chosen", () => {
+    show();
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Buy on WhatsApp" }).disabled).toBe(true);
+    expect(buyLink()).toBeNull();
+    pick(sizes(), "M");
+    expect(buyLink()).toBeNull();
+    pick(colours(), "White");
+    expect(buyLink()).toBeTruthy();
+  });
+
+  it("buys the chosen variant and quantity through a real link, saving nothing", () => {
+    show();
+    pick(sizes(), "M");
+    pick(colours(), "White");
+    more();
+    const link = buyLink()!;
+    expect(link.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/917021087387\?text=/);
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(messageOf(link)).toBe(
+      "Assalamu alaikum, I would like to buy:\nCotton Thobe\nSize: M\nColour: White\nPrice: ₹800\nQuantity: 2\nTotal: ₹1,600\nhttps://shop.example/products/cotton-thobe",
+    );
+    expect(writes).toEqual([]);
+  });
+
+  it("asks on WhatsApp instead when sold out", () => {
+    show();
+    pick(colours(), "Black");
+    pick(sizes(), "L");
+    const ask = screen.getByRole("link", { name: "Ask on WhatsApp" });
+    expect(ask.getAttribute("target")).toBe("_blank");
+    expect(messageOf(ask)).toBe(
+      "Assalamu alaikum, I would like to ask about:\nCotton Thobe\nSize: L\nColour: Black\nIt is shown as sold out. Will it be available again?\nhttps://shop.example/products/cotton-thobe",
+    );
+    expect(screen.queryByRole("button", { name: /Add to cart|Buy on WhatsApp/ })).toBeNull();
+  });
+
+  it("leaves a choice unmade when a refresh takes it away, however few remain", () => {
+    const sized = (...names: string[]) => publicProduct({ variants: names.map((size) => variant(size, { size })) });
+    const wrap = (product: PublicProduct) => (
+      <Providers shop={FALLBACK_SHOP} siteUrl="https://shop.example">
+        <ProductDetails product={product} />
+      </Providers>
+    );
+    const view = render(wrap(sized("M", "L")));
+    pick(sizes(), "L");
+    view.rerender(wrap(sized("M")));
+    expect(button(sizes(), "M").getAttribute("aria-pressed")).toBe("false");
+    expect(buyLink()).toBeNull();
+    expect(addButton().disabled).toBe(true);
+    pick(sizes(), "M");
+    expect(buyLink()).toBeTruthy();
+
+    // The same for a value that was chosen for the shopper because it was the only one.
+    cleanup();
+    const second = render(wrap(sized("M")));
+    expect(button(sizes(), "M").getAttribute("aria-pressed")).toBe("true");
+    second.rerender(wrap(sized("L")));
+    expect(button(sizes(), "L").getAttribute("aria-pressed")).toBe("false");
+    expect(buyLink()).toBeNull();
+
+    // And when the option disappears altogether, what is left still has to be picked.
+    second.rerender(wrap(publicProduct()));
+    expect(buyLink()).toBeNull();
+    pick(sizes(), "Standard");
+    expect(buyLink()).toBeTruthy();
+  });
+
+  it("reloads the stock when the cart already holds the maximum", async () => {
+    vi.stubGlobal("fetch", async () =>
+      Response.json({ lines: [{ variantId: "v1", quantity: 99, available: true, stock: stock("in_stock") }] }),
+    );
+    show(publicProduct());
+    fireEvent.click(addButton());
+    expect(await screen.findByText("Your cart already has 99, the most you can add.")).toBeTruthy();
+    expect(router.refresh).toHaveBeenCalled();
+  });
+
+  it("adds once for a double click", async () => {
+    show(publicProduct());
+    fireEvent.click(addButton());
+    fireEvent.click(addButton());
+    expect(await screen.findByText("Added 1 to your cart.")).toBeTruthy();
+    expect(writes).toHaveLength(1);
   });
 });
