@@ -3,6 +3,8 @@ import { Figtree, Newsreader } from "next/font/google";
 import ChatWidget from "@/components/ChatWidget";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import { getShell } from "@/lib/shell";
+import { Providers } from "@/store/Providers";
 import "./globals.css";
 
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
@@ -13,17 +15,20 @@ export const metadata: Metadata = {
   description: "Islamic books, prayer caps, miswak, attar and more for everyday use.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { shop, categories, pages } = await getShell();
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${figtree.variable} ${newsreader.variable}`}>
       <body className="flex min-h-dvh flex-col antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:px-4 focus:py-3 focus:text-white">
           Skip to content
         </a>
-        <Navbar />
-        <main id="main" className="flex-1">{children}</main>
-        <Footer />
-        <ChatWidget />
+        <Providers shop={shop}>
+          <Navbar shop={shop} categories={categories} />
+          <main id="main" className="flex-1">{children}</main>
+          <Footer shop={shop} categories={categories} pages={pages} />
+          <ChatWidget shop={shop} />
+        </Providers>
       </body>
     </html>
   );

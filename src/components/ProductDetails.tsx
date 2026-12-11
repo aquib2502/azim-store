@@ -6,7 +6,7 @@ import { useState } from "react";
 import { store } from "@/data/store";
 import { addToCart } from "@/lib/cart";
 import { formatPrice, getCategory } from "@/lib/catalog";
-import type { Product } from "@/lib/types";
+import type { Product } from "@/lib/legacy-types";
 import ProductImage from "./ProductImage";
 import QuantitySelector from "./QuantitySelector";
 

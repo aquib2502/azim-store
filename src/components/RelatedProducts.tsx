@@ -1,5 +1,5 @@
 import { relatedProducts } from "@/lib/catalog";
-import type { Product } from "@/lib/types";
+import type { Product } from "@/lib/legacy-types";
 import ProductGrid from "./ProductGrid";
 
 export default function RelatedProducts({ product }: { product: Product }) {

@@ -1,4 +1,4 @@
-import type { Product } from "@/lib/types";
+import type { Product } from "@/lib/legacy-types";
 
 // Names, authors and descriptions are taken from the covers and the shop's own flyers.
 export const products: Product[] = [

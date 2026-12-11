@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { countIn } from "@/lib/catalog";
-import type { Category } from "@/lib/types";
+import type { Category } from "@/lib/legacy-types";
 
 export default function CategoryCard({ category, className = "" }: { category: Category; className?: string }) {
   const count = countIn(category.id);

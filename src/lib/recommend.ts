@@ -1,5 +1,5 @@
 import { products } from "@/data/products";
-import type { Audience, Need, Product, Purpose } from "./types";
+import type { Audience, Need, Product, Purpose } from "./legacy-types";
 
 /**
  * Demo recommendation logic: local scoring over product metadata, no AI model.

@@ -3,7 +3,7 @@
 import { categories } from "@/data/categories";
 import { products } from "@/data/products";
 import { countIn } from "@/lib/catalog";
-import type { CategoryId } from "@/lib/types";
+import type { CategoryId } from "@/lib/legacy-types";
 
 type Value = CategoryId | "all";
 

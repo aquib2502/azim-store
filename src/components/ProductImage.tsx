@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { Product } from "@/lib/types";
+import type { Product } from "@/lib/legacy-types";
 
 /** One consistent tile for every product, whatever the source photo's shape. Parent sets size. */
 export default function ProductImage({ product, sizes, eager }: { product: Product; sizes: string; eager?: boolean }) {

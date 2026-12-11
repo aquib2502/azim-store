@@ -1,6 +1,6 @@
 import { categories } from "@/data/categories";
 import { products } from "@/data/products";
-import type { CategoryId, Product } from "./types";
+import type { CategoryId, Product } from "./legacy-types";
 
 export type SortKey = "featured" | "az" | "za";
 

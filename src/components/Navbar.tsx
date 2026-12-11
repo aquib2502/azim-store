@@ -4,26 +4,25 @@ import { ArrowUpRight, Menu, Search, ShoppingBag, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { categories } from "@/data/categories";
-import { store } from "@/data/store";
 import { useCart } from "@/lib/cart";
+import { categoryHref, mastheadCategories, type NavCategory } from "@/lib/shop";
+import type { Settings } from "@/lib/types";
 import CartDrawer from "./CartDrawer";
 import SearchBar from "./SearchBar";
 
-const shopLinks = [
-  { href: "/products", label: "All products" },
-  ...categories.map((c) => ({ href: `/products?category=${c.id}`, label: c.short })),
-];
+const allProducts = { href: "/products", label: "All products" };
+const categoryLink = (c: NavCategory) => ({ href: categoryHref(c.slug), label: c.shortName });
 const finder = { href: "/recommend", label: "AI recommendation" };
-// The mobile menu keeps Home, since the wordmark is the only other way back on a phone.
-const links = [{ href: "/", label: "Home" }, ...shopLinks, finder];
 
 const iconButton = "relative grid size-11 place-items-center rounded-[4px] text-ivory transition-colors hover:bg-white/10";
 // A brass rule draws in under a link on hover.
 const navLink =
   "relative py-3 text-white/75 transition-colors hover:text-white after:absolute after:inset-x-0 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-brass-light after:transition-transform after:duration-300 after:ease-out-expo hover:after:scale-x-100";
 
-export default function Navbar() {
+export default function Navbar({ shop, categories }: { shop: Settings; categories: NavCategory[] }) {
+  const shopLinks = [allProducts, ...mastheadCategories(categories).map(categoryLink)];
+  // The mobile menu keeps Home, since the wordmark is the only other way back on a phone.
+  const links = [{ href: "/", label: "Home" }, allProducts, ...categories.map(categoryLink), finder];
   const router = useRouter();
   const [panel, setPanel] = useState<"menu" | "search" | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
@@ -50,7 +49,7 @@ export default function Navbar() {
       onKeyDown={(e) => e.key === "Escape" && setPanel(null)}
     >
       {/* A masthead: shop links on the left, the wordmark in the middle, tools on the right. */}
-      <div className="wrap grid h-[72px] grid-cols-[1fr_auto_1fr] items-center gap-4">
+      <div className="wrap grid h-[72px] grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-4">
         <div className="flex items-center">
           <nav aria-label="Main" className="hidden xl:block">
             <ul className="flex items-center gap-6 text-[0.9375rem] font-medium whitespace-nowrap">
@@ -66,15 +65,17 @@ export default function Navbar() {
           </button>
         </div>
 
-        <Link href="/" className="flex flex-col items-center whitespace-nowrap" aria-label={`${store.name}, home`} onClick={() => setPanel(null)}>
-          <span className="font-display text-[1.75rem] leading-none font-medium text-ivory">
-            {store.name.split(/(&)/).map((part, i) => (part === "&" ? <span key={i} className="text-brass-light">&amp;</span> : part))}
+        <Link href="/" className="flex min-w-0 flex-col items-center whitespace-nowrap" aria-label={`${shop.shopName}, home`} onClick={() => setPanel(null)}>
+          <span className="max-w-full truncate font-display text-[1.75rem] leading-none font-medium text-ivory">
+            {shop.shopName.split(/(&)/).map((part, i) => (part === "&" ? <span key={i} className="text-brass-light">&amp;</span> : part))}
           </span>
-          <span className="mt-1.5 flex items-center gap-2 text-xs leading-none text-white/60">
-            <span aria-hidden className="h-px w-4 bg-brass-light/70" />
-            {store.tagline}
-            <span aria-hidden className="h-px w-4 bg-brass-light/70" />
-          </span>
+          {shop.tagline && (
+            <span className="mt-1.5 flex max-w-full items-center gap-2 text-xs leading-none text-white/60">
+              <span aria-hidden className="h-px w-4 shrink-0 bg-brass-light/70" />
+              <span className="truncate">{shop.tagline}</span>
+              <span aria-hidden className="h-px w-4 shrink-0 bg-brass-light/70" />
+            </span>
+          )}
         </Link>
 
         <div className="flex items-center justify-end gap-2">

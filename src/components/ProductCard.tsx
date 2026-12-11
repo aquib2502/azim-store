@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatPrice, getCategory } from "@/lib/catalog";
-import type { Product } from "@/lib/types";
+import type { Product } from "@/lib/legacy-types";
 import ProductImage from "./ProductImage";
 
 export default function ProductCard({ product, note }: { product: Product; note?: string }) {

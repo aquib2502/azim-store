@@ -1,4 +1,4 @@
-import type { Product } from "@/lib/types";
+import type { Product } from "@/lib/legacy-types";
 import ProductCard from "./ProductCard";
 
 export default function ProductGrid({ products }: { products: Product[] }) {

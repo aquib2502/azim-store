@@ -3,18 +3,20 @@
 import { ArrowUpRight, MessageCircle, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { store } from "@/data/store";
+import { telHref, whatsappHref } from "@/lib/shop";
+import type { Settings } from "@/lib/types";
 
 // A chat button in the right corner. There is no live bot, so the panel offers real ways to get help.
-const options = [
+const optionsFor = ({ phone, whatsappNumber }: Settings) => [
   { label: "Find the right product", note: "Three short questions", href: "/recommend" },
   { label: "Browse all products", note: "Books, caps, miswak, attar", href: "/products" },
-  { label: "Chat on WhatsApp", note: store.phone, href: store.whatsappHref, external: true },
-  { label: "Call the shop", note: store.phone, href: store.phoneHref, external: true },
+  { label: "Chat on WhatsApp", note: phone || `+${whatsappNumber}`, href: whatsappHref(whatsappNumber), external: true },
+  ...(phone ? [{ label: "Call the shop", note: phone, href: telHref(phone), external: true }] : []),
 ];
 
-export default function ChatWidget() {
+export default function ChatWidget({ shop }: { shop: Settings }) {
   const [open, setOpen] = useState(false);
+  const options = optionsFor(shop);
 
   useEffect(() => {
     if (!open) return;
