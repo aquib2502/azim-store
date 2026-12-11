@@ -18,7 +18,11 @@ npm run dev                  # http://localhost:3000
 npm run build && npm start
 ```
 
-Checks: `npm test`, `npm run typecheck`, `npm run lint`. The build does not need the API to be running.
+Checks: `npm test`, `npm run typecheck`, `npm run lint`.
+
+`npm run build` stops with an error if `API_URL` is not set (the API does not need to be running), and
+the built server (`npm start` or the Docker image) refuses to start if `SITE_URL` is not set. A host
+that builds from this repository needs both set before it can publish the shop.
 
 ## Docker
 
@@ -26,7 +30,7 @@ On a real server the store is built and run, with HTTPS in front of it, by
 `azim-backend/docker-compose.prod.yml`: follow `azim-backend/docs/deployment.md`.
 
 The image alone: `docker build --build-arg API_URL=http://api:4000 -t azim-store .`, then run it with
-`SITE_URL` (and `INTERNAL_API_KEY`) set. It runs the standalone server as the unprivileged `node`
+`SITE_URL` set (it stops without it), and `INTERNAL_API_KEY` if you use one. It runs the standalone server as the unprivileged `node`
 user on port 3000 and keeps no data.
 
 ## End-to-end test
@@ -73,8 +77,8 @@ All three are read on the server only.
 
 | Variable | What |
 | --- | --- |
-| `API_URL` | The Azim API. `/api/v1/store` and `/media` are rewritten to it, so set it **when building and when running**. Default `http://127.0.0.1:4000`. |
-| `SITE_URL` | This shop's public address. Used in canonical links, the sitemap, link previews and the links inside WhatsApp messages. Default `http://localhost:3000`, so it must be set in production. The API's `ALLOWED_ORIGINS` must list it, or the cart cannot be changed. |
+| `API_URL` | The Azim API. `/api/v1/store` and `/media` are rewritten to it, so set it **when building and when running**. A production build fails without it; `npm run dev` falls back to `http://127.0.0.1:4000`. |
+| `SITE_URL` | This shop's public address. Used in canonical links, the sitemap, link previews and the links inside WhatsApp messages. The production server refuses to start without it; `npm run dev` falls back to `http://localhost:3000`. The API's `ALLOWED_ORIGINS` must list it, or the cart cannot be changed. |
 | `INTERNAL_API_KEY` | Optional, the same value as the API's (32 characters or more). Lifts its rate limit for this server. |
 
 ## Pages

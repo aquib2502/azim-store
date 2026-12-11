@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { apiUrl } from "./src/lib/api-url";
 
 const nextConfig: NextConfig = {
@@ -22,4 +23,13 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function config(phase: string): NextConfig {
+  // Fail the build rather than publish a shop whose every page is an error: the host then keeps the
+  // previous deployment. `next typegen` (npm run typecheck) loads this in the same phase.
+  if (phase === PHASE_PRODUCTION_BUILD && !process.argv.includes("typegen") && !process.env.API_URL) {
+    throw new Error(
+      "API_URL is not set. A production build needs the Azim API's address, for example API_URL=http://127.0.0.1:4000 (see README.md).",
+    );
+  }
+  return nextConfig;
+}

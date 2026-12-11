@@ -18,7 +18,7 @@ COPY . .
 RUN npm run build
 
 FROM base
-# SITE_URL is deliberately not set here: give it when running (see README.md).
+# SITE_URL is deliberately not set here: give it when running, or the server stops (see README.md).
 ENV NODE_ENV=production \
   PORT=3000 \
   HOSTNAME=0.0.0.0 \
