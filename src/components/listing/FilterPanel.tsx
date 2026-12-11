@@ -26,14 +26,14 @@ function PriceFilter() {
   const [form, setForm] = useState({ ...chosen, from: chosen, invalid: false });
   if (form.from.min !== chosen.min || form.from.max !== chosen.max) setForm({ ...chosen, from: chosen, invalid: false });
 
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
+  function commit() {
     const [min, max] = [form.min, form.max].map((text) => text.replace(/[,\s₹]/g, ""));
     const minPrice = rupeesToPaise(min);
     const maxPrice = rupeesToPaise(max);
     const invalid = (min !== "" && minPrice === undefined) || (max !== "" && maxPrice === undefined);
     setForm({ ...form, invalid });
-    if (!invalid) apply({ minPrice, maxPrice });
+    // An unchanged price must not send the person back to page 1.
+    if (!invalid && (minPrice !== query.minPrice || maxPrice !== query.maxPrice)) apply({ minPrice, maxPrice });
   }
 
   const field = (key: "min" | "max", label: string, placeholder: string) => (
@@ -53,7 +53,17 @@ function PriceFilter() {
   );
 
   return (
-    <form onSubmit={submit} noValidate>
+    /* Leaving the fields applies them too, so a typed price is not lost when the sheet closes. */
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        commit();
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) commit();
+      }}
+    >
       <div className="flex items-center gap-2">
         {field("min", "Lowest price in rupees", "Min ₹")}
         <span className="text-muted">to</span>

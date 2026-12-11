@@ -39,26 +39,29 @@ export function ListingProvider({ basePath, fixedCategory, query, children }: Pr
     latest.current = chosen;
   }, [chosen]);
 
-  function go(next: ProductQuery, href: string, replace = false) {
+  // On a category page the path follows the chosen category, which may be ahead of the one loaded.
+  function hrefOf(query: ProductQuery) {
+    if (fixedCategory === undefined) return listingHref(basePath, query);
+    return listingHref(query.category ? categoryPath(query.category) : "/products", query, query.category);
+  }
+
+  function go(next: ProductQuery, replace = false) {
     latest.current = next;
     start(() => {
       choose(next);
-      router[replace ? "replace" : "push"](href, { scroll: false });
+      router[replace ? "replace" : "push"](hrefOf(next), { scroll: false });
     });
   }
 
   const apply: ListingState["apply"] = (patch, options) => {
     const next = changeListing(latest.current, patch);
-    const href = listingHref(basePath, next, fixedCategory);
-    if (href !== listingHref(basePath, latest.current, fixedCategory)) go(next, href, options?.replace);
+    if (hrefOf(next) !== hrefOf(latest.current)) go(next, options?.replace);
   };
 
   // Sizes and colours belong to a category, so they do not follow into another.
   const chooseCategory: ListingState["chooseCategory"] = (slug) => {
     if (slug === latest.current.category) return;
-    const next = changeListing(latest.current, { category: slug, size: undefined, colour: undefined });
-    if (!fixedCategory) go(next, listingHref(basePath, next));
-    else go(next, listingHref(slug ? categoryPath(slug) : "/products", next, slug));
+    go(changeListing(latest.current, { category: slug, size: undefined, colour: undefined }));
   };
 
   const [cleared, setCleared] = useState(0);
@@ -66,7 +69,7 @@ export function ListingProvider({ basePath, fixedCategory, query, children }: Pr
     setCleared((n) => n + 1);
     apply({
       q: undefined,
-      category: fixedCategory,
+      category: fixedCategory && latest.current.category,
       size: undefined,
       colour: undefined,
       minPrice: undefined,

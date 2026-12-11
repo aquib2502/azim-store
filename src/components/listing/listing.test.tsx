@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiGet } from "@/lib/api";
 import type { ProductQuery } from "@/lib/types";
+import { startTransition } from "react";
 import { category, product } from "@/test-fixtures";
 import { ListingProvider } from "./ListingState";
 import ProductListing from "./ProductListing";
@@ -123,11 +124,77 @@ describe("ProductListing", () => {
   });
 });
 
+describe("a second change before a category switch has loaded", () => {
+  // Like a real navigation, push stays pending until released, so the first choice is still ahead.
+  let release = () => {};
+  beforeEach(() => {
+    const loading = new Promise<void>((resolve) => { release = resolve; });
+    router.push.mockImplementation(() => startTransition(() => loading));
+  });
+  afterEach(async () => {
+    await act(async () => release());
+    router.push.mockReset();
+  });
+
+  const press = (name: string | RegExp, role = "button") => fireEvent.click(screen.getByRole(role, { name }));
+
+  it("stays in the category just chosen", async () => {
+    await show({}, "books");
+    press(/^Caps/);
+    press("In stock only", "checkbox");
+    expect(router.push).toHaveBeenLastCalledWith("/category/caps?availability=in_stock", { scroll: false });
+  });
+
+  it("clears the filters of the category just chosen", async () => {
+    await show({ availability: "in_stock" }, "books");
+    press(/^Caps/);
+    press("Clear all");
+    expect(router.push).toHaveBeenLastCalledWith("/category/caps", { scroll: false });
+  });
+
+  it("stays on all products once that is chosen", async () => {
+    await show({}, "books");
+    press(/^All products/);
+    press("In stock only", "checkbox");
+    expect(router.push).toHaveBeenLastCalledWith("/products?availability=in_stock", { scroll: false });
+  });
+});
+
 describe("filter sheet", () => {
-  it("opens as a dialog and closes through it", async () => {
-    // jsdom has no modal dialogs.
+  // jsdom has no modal dialogs.
+  beforeEach(() => {
     HTMLDialogElement.prototype.showModal = function () { this.open = true; };
     HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new Event("close")); };
+  });
+
+  const openSheet = () => {
+    fireEvent.click(screen.getByRole("button", { name: /^Filters/ }));
+    return within(screen.getByRole("dialog", { name: "Filters" }));
+  };
+
+  it("keeps a price typed but not applied when it closes", async () => {
+    await show();
+    const sheet = openSheet();
+    const field = sheet.getByLabelText("Highest price in rupees");
+    const done = sheet.getByRole("button", { name: "Show 2 products" });
+    // A real click or Escape moves focus off the field first.
+    act(() => field.focus());
+    fireEvent.change(field, { target: { value: "500" } });
+    act(() => done.focus());
+    fireEvent.click(done);
+    expect(router.push).toHaveBeenCalledWith("/products?maxPrice=500", { scroll: false });
+  });
+
+  it("leaves the page alone when a price field is only passed through", async () => {
+    api([product(1)], 60);
+    await show({ page: "2", minPrice: "100" });
+    const sheet = openSheet();
+    act(() => sheet.getByLabelText("Lowest price in rupees").focus());
+    act(() => sheet.getByRole("button", { name: "Close filters" }).focus());
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("opens as a dialog and closes through it", async () => {
     await show({ size: "M" });
     fireEvent.click(screen.getByRole("button", { name: /^Filters/ }));
     expect(within(screen.getByRole("dialog", { name: "Filters" })).getByRole("button", { name: "M" }).getAttribute("aria-pressed")).toBe("true");
