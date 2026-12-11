@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "e2e": "vitest run --config e2e/vitest.config.mts",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
@@ -30,6 +31,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "jsdom": "^29.1.1",
+    "playwright": "^1.66.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"

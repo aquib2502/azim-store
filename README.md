@@ -9,7 +9,7 @@ or the cart, and nothing is saved as an order.
 
 ## Run it
 
-Needs Node 22 and a running, seeded API.
+Needs Node 22.13 or later and a running, seeded API.
 
 ```
 npm install
@@ -19,6 +19,53 @@ npm run build && npm start
 ```
 
 Checks: `npm test`, `npm run typecheck`, `npm run lint`. The build does not need the API to be running.
+
+## Docker
+
+On a real server the store is built and run, with HTTPS in front of it, by
+`azim-backend/docker-compose.prod.yml`: follow `azim-backend/docs/deployment.md`.
+
+The image alone: `docker build --build-arg API_URL=http://api:4000 -t azim-store .`, then run it with
+`SITE_URL` (and `INTERNAL_API_KEY`) set. It runs the standalone server as the unprivileged `node`
+user on port 3000 and keeps no data.
+
+## End-to-end test
+
+`e2e/flow.spec.ts` goes through the whole shop in Google Chrome: the owner makes a thobe in the admin,
+counts its stock, puts it on the home page and switches it off; the store is checked at each step,
+and every container is recreated. It writes ledger entries that cannot be erased, so it runs only
+against a throwaway copy of the production stack (Compose project `azim_e2e`, on localhost).
+
+With `azim-backend` and `azim-admin` beside this folder, in a bash shell:
+
+```sh
+# An env file for the copy, outside the repositories. On Windows (Git Bash) Docker needs
+# a Windows path: export E2E_ENV_FILE=$(cygpath -m "$(mktemp)")
+export E2E_ENV_FILE=$(mktemp)
+cat > "$E2E_ENV_FILE" <<EOF
+SITE_URL=https://localhost:8443
+ADMIN_URL=https://admin.localhost:8443
+BIND_ADDRESS=127.0.0.1
+HTTP_PORT=8080
+HTTPS_PORT=8443
+POSTGRES_PASSWORD=$(openssl rand -hex 24)
+INTERNAL_API_KEY=$(openssl rand -hex 32)
+EOF
+dc() { docker compose -p azim_e2e -f ../azim-backend/docker-compose.prod.yml --env-file "$E2E_ENV_FILE" "$@"; }
+
+dc build api && dc build admin && dc build store
+dc up -d --wait
+dc exec -T api npm run seed
+
+export E2E_ADMIN_EMAIL=e2e@example.com E2E_ADMIN_PASSWORD=$(openssl rand -hex 16)
+printf '%s\n%s\n' "$E2E_ADMIN_PASSWORD" "$E2E_ADMIN_PASSWORD" | dc exec -T api npm run admin:create -- "$E2E_ADMIN_EMAIL"
+
+E2E_STORE_URL=https://localhost:8443 E2E_ADMIN_URL=https://admin.localhost:8443 \
+  E2E_COMPOSE_PROJECT=azim_e2e npm run e2e
+
+dc down -v --rmi local        # removes the azim_e2e copy only
+rm "$E2E_ENV_FILE"
+```
 
 ## Environment
 

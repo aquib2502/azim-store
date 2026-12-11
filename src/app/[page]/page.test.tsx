@@ -36,7 +36,21 @@ describe("content page", () => {
     answer('<img src=x onerror="a()"> <script>b()</script>\n\n[click](javascript:c())');
     const { container } = render(await ContentPage(params("about")));
     expect(container.querySelector("img, script")).toBeNull();
-    expect(screen.getByText("click").closest("a")?.getAttribute("href") ?? "").toBe("");
+    expect(screen.getByText("click").closest("a")).toBeNull();
+  });
+
+  it("keeps the words of a stripped address as plain text, not an empty link", async () => {
+    answer("Call [us](tel:+910000000000), [or](javascript:c()) [**write**](data:text/html,x) [now]().");
+    const { container } = render(await ContentPage(params("about")));
+    expect(container.querySelector(".prose-page a")).toBeNull();
+    expect(container.querySelector(".prose-page p")?.textContent).toBe("Call us, or write now.");
+    expect(screen.getByText("write").tagName).toBe("STRONG");
+  });
+
+  it("lets the keyboard reach a code block, which scrolls sideways on a phone", async () => {
+    answer("```\na very long line\n```");
+    const { container } = render(await ContentPage(params("about")));
+    expect(container.querySelector("pre")?.getAttribute("tabindex")).toBe("0");
   });
 
   it("shows the shop's details on the contact page", async () => {

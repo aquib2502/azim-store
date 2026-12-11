@@ -112,7 +112,7 @@ export default function CartContents({ page = false, onNavigate }: { page?: bool
               </div>
               <div className="min-w-0 flex-1 wrap-anywhere">
                 {hasPage ? (
-                  <Link href={`/products/${line.slug}`} onClick={onNavigate} className="leading-snug font-medium hover:underline">{line.productTitle}</Link>
+                  <Link href={`/products/${line.slug}`} onClick={onNavigate} className="-my-3 inline-block py-3 leading-snug font-medium hover:underline">{line.productTitle}</Link>
                 ) : (
                   <p className="leading-snug font-medium">{line.productTitle}</p>
                 )}

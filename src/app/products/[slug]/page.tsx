@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
   });
 }
 
-const crumb = "inline-block py-2 hover:underline";
+const crumb = "inline-block py-3 hover:underline";
 
 // No loading.tsx may sit above this page: an unknown or hidden slug has to answer 404, which only works
 // while nothing has been sent. So the product is awaited here, before anything is drawn.

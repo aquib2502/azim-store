@@ -11,7 +11,7 @@ export default function SortDropdown() {
       <select
         value={query.sort ?? "featured"}
         onChange={(e) => apply({ sort: SORTS.find((s) => s.value === e.target.value)?.value })}
-        className="h-12 min-w-0 flex-1 rounded-[4px] border border-ink/25 bg-paper px-3 font-medium"
+        className="h-12 min-w-0 flex-1 rounded-[4px] border border-ink/25 bg-paper px-3 text-base font-medium"
       >
         {SORTS.map((s) => (
           <option key={s.value} value={s.value}>{s.label}</option>

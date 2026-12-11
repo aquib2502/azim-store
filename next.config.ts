@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 import { apiUrl } from "./src/lib/api-url";
 
 const nextConfig: NextConfig = {
+  // For the Docker image: .next/standalone holds the server and only the files it needs. Not set
+  // otherwise, because `next start` (npm start) does not serve a standalone build.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
+  poweredByHeader: false,
   turbopack: {
     root: __dirname,
     rules: {

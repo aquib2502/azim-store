@@ -4,7 +4,7 @@ import { categoryPath } from "@/lib/listing";
 import { telHref, whatsappHref, type NavCategory } from "@/lib/shop";
 import type { PageLink, Settings } from "@/lib/types";
 
-const item = "inline-flex items-center gap-2 py-2 text-white/80 underline-offset-4 hover:text-white hover:underline";
+const item = "inline-flex min-h-11 items-center gap-2 text-white/80 underline-offset-4 hover:text-white hover:underline";
 
 export default function Footer({ shop, categories, pages }: { shop: Settings; categories: NavCategory[]; pages: PageLink[] }) {
   return (
