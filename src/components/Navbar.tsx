@@ -4,9 +4,9 @@ import { ArrowUpRight, Menu, Search, ShoppingBag, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useCart } from "@/lib/cart";
 import { categoryHref, mastheadCategories, type NavCategory } from "@/lib/shop";
 import type { Settings } from "@/lib/types";
+import { useGetCartQuery } from "@/store/store-api";
 import CartDrawer from "./CartDrawer";
 import SearchBar from "./SearchBar";
 
@@ -27,7 +27,7 @@ export default function Navbar({ shop, categories }: { shop: Settings; categorie
   const [panel, setPanel] = useState<"menu" | "search" | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const count = Object.values(useCart()).reduce((a, b) => a + b, 0);
+  const count = useGetCartQuery().data?.lines.reduce((sum, line) => sum + line.quantity, 0) ?? 0;
   const toggle = (name: "menu" | "search") => setPanel(panel === name ? null : name);
 
   // "/" opens search from anywhere, unless the person is already typing in a field.

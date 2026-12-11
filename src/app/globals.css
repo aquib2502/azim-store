@@ -77,7 +77,7 @@ dialog.drawer {
   padding: 0;
 }
 dialog.drawer::backdrop { background: rgb(29 32 28 / 0.5); }
-body:has(dialog.drawer[open]) { overflow: hidden; }
+body:has(dialog.drawer[open], dialog.guide[open]) { overflow: hidden; }
 .no-scrollbar { scrollbar-width: none; }
 
 /* Clickable things show the pointer; Tailwind v4 no longer does this by default. */

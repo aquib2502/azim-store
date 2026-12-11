@@ -1,5 +1,5 @@
 // Placeholders in the shape of a heading over a row of product tiles, which is what most pages open with.
-export default function Loading() {
+export default function PageSkeleton() {
   return (
     <div className="wrap min-h-[70dvh] py-12" role="status">
       <span className="sr-only">Loading</span>

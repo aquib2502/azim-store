@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ErrorPage from "@/app/error";
-import Loading from "@/app/loading";
+import Loading from "@/components/PageSkeleton";
 import { FALLBACK_SHOP } from "@/lib/shop";
 import { Providers } from "@/store/Providers";
 import ChatWidget from "./ChatWidget";
@@ -10,6 +10,7 @@ import Navbar from "./Navbar";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
+beforeEach(() => vi.stubGlobal("fetch", async () => Response.json({ lines: [] })));
 afterEach(cleanup);
 
 const shop = {
@@ -25,16 +26,23 @@ const shop = {
 const categories = [{ slug: "thobes", name: "Thobes and Kurtas", shortName: "Thobes" }];
 const hrefs = (root: HTMLElement) => within(root).getAllByRole("link").map((a) => a.getAttribute("href"));
 
+const renderNavbar = (links: typeof categories) =>
+  render(
+    <Providers shop={shop}>
+      <Navbar shop={shop} categories={links} />
+    </Providers>,
+  );
+
 describe("Navbar", () => {
   it("takes the name, tagline and categories from the shop", () => {
-    render(<Navbar shop={shop} categories={categories} />);
+    renderNavbar(categories);
     expect(screen.getByRole("link", { name: "Noor & Sons, home" }).textContent).toContain("Books and more");
     expect(hrefs(screen.getByRole("navigation", { name: "Main" }))).toEqual(["/products", "/products?category=thobes"]);
   });
 
   it("keeps every category in the phone menu", () => {
     const many = ["a", "b", "c", "d", "e"].map((slug) => ({ slug, name: slug, shortName: slug }));
-    render(<Navbar shop={shop} categories={many} />);
+    renderNavbar(many);
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     expect(hrefs(screen.getByRole("navigation", { name: "Mobile" }))).toContain("/products?category=e");
     expect(hrefs(screen.getByRole("navigation", { name: "Main" }))).not.toContain("/products?category=e");
